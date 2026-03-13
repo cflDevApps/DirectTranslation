@@ -1,0 +1,113 @@
+<div class="max-w-md mx-auto min-h-screen flex flex-col shadow-2xl bg-brand-background">
+  <header class="p-6 flex items-center border-b border-slate-800">
+    <button (click)="goBack()" class="p-2 -ml-2 hover:bg-slate-800 rounded-full transition-colors">
+      <mat-icon>arrow_back_ios</mat-icon>
+    </button>
+    <h1 class="ml-4 text-xl font-semibold tracking-tight">Voice Settings</h1>
+  </header>
+
+  <main class="flex-grow p-6 space-y-8">
+    <section class="space-y-4">
+      <h2 class="text-sm font-medium text-slate-400 uppercase tracking-wider">Voice Gender</h2>
+      <div class="grid grid-cols-3 gap-3">
+        @for (g of ['male', 'female', 'neutral']; track g) {
+          <label class="relative cursor-pointer">
+            <input 
+              class="peer sr-only" 
+              name="gender" 
+              type="radio" 
+              [value]="g"
+              [checked]="settings().gender === g"
+              (change)="updateGender(g)"
+            />
+            <div class="p-3 text-center border-2 border-slate-700 rounded-xl bg-slate-800/50 peer-checked:border-brand-primary peer-checked:bg-brand-primary/10 transition-all">
+              <span class="block text-sm font-medium capitalize">{{ g }}</span>
+            </div>
+          </label>
+        }
+      </div>
+    </section>
+
+    <section class="space-y-8">
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <label for="speed-range" class="text-sm font-medium text-slate-400 uppercase tracking-wider">Speed</label>
+          <span class="text-brand-primary font-mono text-sm">{{ settings().speed }}x</span>
+        </div>
+        <input 
+          id="speed-range"
+          class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-slate-700" 
+          type="range" 
+          min="0.5" 
+          max="2.0" 
+          step="0.1" 
+          [value]="settings().speed"
+          (input)="updateSpeed($event)"
+        />
+        <div class="flex justify-between text-[10px] text-slate-500 font-medium">
+          <span>Slower</span>
+          <span>Normal</span>
+          <span>Faster</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex justify-between items-center">
+          <label for="pitch-range" class="text-sm font-medium text-slate-400 uppercase tracking-wider">Pitch</label>
+          <span class="text-brand-primary font-mono text-sm">{{ getPitchLabel(settings().pitch) }}</span>
+        </div>
+        <input 
+          id="pitch-range"
+          class="w-full h-2 rounded-lg appearance-none cursor-pointer bg-slate-700" 
+          type="range" 
+          min="0" 
+          max="100" 
+          step="1" 
+          [value]="settings().pitch"
+          (input)="updatePitch($event)"
+        />
+        <div class="flex justify-between text-[10px] text-slate-500 font-medium">
+          <span>Low</span>
+          <span>Natural</span>
+          <span>High</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <label for="accent-select" class="block text-sm font-medium text-slate-400 uppercase tracking-wider">Accent & Region</label>
+      <div class="relative">
+        <select 
+          id="accent-select"
+          class="w-full bg-slate-800 border-none rounded-xl py-4 pl-4 pr-10 text-slate-100 focus:ring-2 focus:ring-brand-primary appearance-none"
+          [value]="settings().accent"
+          (change)="updateAccent($event)"
+        >
+          <option value="en-US">English (US - Natural)</option>
+          <option value="en-GB">English (British - Oxford)</option>
+          <option value="en-AU">English (Australian - Bright)</option>
+          <option value="en-IN">English (Indian - Soft)</option>
+        </select>
+        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400">
+          <mat-icon>expand_more</mat-icon>
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-4">
+      <button class="w-full flex items-center justify-center gap-3 bg-brand-primary hover:bg-blue-600 text-white font-semibold py-4 rounded-2xl shadow-lg shadow-brand-primary/20 transition-all active:scale-[0.98]">
+        <mat-icon>play_arrow</mat-icon>
+        Preview Voice
+      </button>
+      <p class="mt-4 text-center text-xs text-slate-500">
+        The voice will adapt based on the lecturer's tone and speed.
+      </p>
+    </section>
+  </main>
+
+  <footer class="p-6 bg-slate-900/50 border-t border-slate-800">
+    <button (click)="save()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-medium py-4 rounded-xl transition-colors">
+      Save Settings
+    </button>
+  </footer>
+</div>

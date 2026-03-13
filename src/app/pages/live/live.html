@@ -1,0 +1,109 @@
+<div class="h-screen flex flex-col overflow-hidden bg-brand-background text-gray-100">
+  <!-- Header -->
+  <header class="h-16 border-b border-gray-800 flex items-center justify-between px-6 bg-brand-surface/50 backdrop-blur-md z-10">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 bg-brand-primary rounded-lg flex items-center justify-center">
+        <mat-icon class="text-white">translate</mat-icon>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold">LinguistLive</h1>
+        <p class="text-xs text-gray-400">Live Session • {{ sessionConfig?.fromLanguage | uppercase }} → {{ sessionConfig?.toLanguage | uppercase }}</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <div class="flex flex-col items-end">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+          <span class="text-sm font-medium tracking-mono">{{ sessionDuration() }}</span>
+        </div>
+        <span class="text-[10px] text-gray-500 font-bold uppercase tracking-tighter">Elapsed Time</span>
+      </div>
+      <div class="h-8 w-px bg-gray-700"></div>
+      <button (click)="toggleAudio()" class="p-2 hover:bg-gray-700 rounded-full transition-colors">
+        <mat-icon [class.text-brand-primary]="isAudioOn()" [class.text-gray-500]="!isAudioOn()">
+          {{ isAudioOn() ? 'volume_up' : 'volume_off' }}
+        </mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <!-- Transcription Area -->
+  <main class="flex-1 flex flex-col md:flex-row gap-4 p-4 lg:p-6 overflow-hidden">
+    @if (permissionError()) {
+      <div class="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6">
+        <div class="bg-brand-surface border border-brand-danger/30 rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+          <div class="w-16 h-16 bg-brand-danger/20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <mat-icon class="text-brand-danger scale-150">mic_off</mat-icon>
+          </div>
+          <h2 class="text-xl font-bold mb-2">Microphone Error</h2>
+          <p class="text-gray-400 mb-8">{{ permissionError() }}</p>
+          <button (click)="router.navigate(['/setup'])" class="w-full py-3 bg-brand-primary hover:bg-brand-primary/90 rounded-xl font-bold transition-all">
+            Return to Setup
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Original -->
+    <section class="flex-1 flex flex-col bg-brand-surface rounded-2xl border border-gray-800 overflow-hidden shadow-xl">
+      <div class="p-4 border-b border-gray-800 bg-gray-800/30 flex justify-between items-center">
+        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Original ({{ sessionConfig?.fromLanguage }})</span>
+        <span class="text-xs text-brand-primary">Speaker: Detected</span>
+      </div>
+      <div class="flex-1 p-6 overflow-y-auto space-y-4" #sourceScroll>
+        @for (item of transcripts(); track $index) {
+          <p [class.text-gray-400]="!$last" [class.text-white]="$last" [class.font-medium]="$last" [class.bg-brand-primary/10]="$last" [class.border-l-4]="$last" [class.border-brand-primary]="$last" [class.p-3]="$last" [class.rounded-r-md]="$last">
+            {{ item.original }}
+          </p>
+        }
+        @if (transcripts().length === 0) {
+          <p class="text-brand-primary animate-pulse italic">Listening...</p>
+        }
+      </div>
+    </section>
+
+    <!-- Translation -->
+    <section class="flex-1 flex flex-col bg-brand-surface rounded-2xl border border-gray-800 overflow-hidden shadow-xl">
+      <div class="p-4 border-b border-gray-800 bg-gray-800/30 flex justify-between items-center">
+        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Translation ({{ sessionConfig?.toLanguage }})</span>
+        <span class="px-2 py-0.5 bg-brand-primary/20 text-brand-primary text-[10px] rounded uppercase font-bold">Neural HD</span>
+      </div>
+      <div class="flex-1 p-6 overflow-y-auto space-y-4" #targetScroll>
+        @for (item of transcripts(); track $index) {
+          <p [class.text-gray-400]="!$last" [class.text-white]="$last" [class.font-medium]="$last" [class.bg-brand-secondary/10]="$last" [class.border-l-4]="$last" [class.border-brand-secondary]="$last" [class.p-3]="$last" [class.rounded-r-md]="$last">
+            {{ item.translated }}
+          </p>
+        }
+        @if (transcripts().length === 0) {
+          <p class="text-brand-secondary animate-pulse italic">Waiting for speech...</p>
+        }
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Controls -->
+  <footer class="h-32 bg-brand-surface border-t border-gray-800 flex flex-col items-center justify-center px-6 gap-4">
+    <!-- Waveform Visualizer -->
+    <div class="flex items-center justify-center gap-1 w-full max-w-md h-8">
+      @for (i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]; track i) {
+        <div 
+          class="w-1.5 rounded-full bg-brand-primary transition-all duration-150"
+          [style.height.px]="inputLevel() > (i * 5) ? (10 + (inputLevel() / 4)) : 4"
+          [style.opacity]="0.3 + (inputLevel() / 100)"
+        ></div>
+      }
+    </div>
+
+    <div class="flex items-center gap-6">
+      <button (click)="togglePause()" class="group flex items-center gap-2 px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-full transition-all duration-200 shadow-lg active:scale-95">
+        <mat-icon>{{ isPaused() ? 'play_arrow' : 'pause' }}</mat-icon>
+        <span class="font-semibold">{{ isPaused() ? 'Resume' : 'Pause' }} Session</span>
+      </button>
+      <button (click)="stopAndSave()" class="group flex items-center gap-2 px-8 py-3 bg-brand-danger hover:bg-red-600 rounded-full transition-all duration-200 shadow-lg shadow-red-900/20 active:scale-95">
+        <mat-icon>stop</mat-icon>
+        <span class="font-semibold">Stop & Save</span>
+      </button>
+    </div>
+  </footer>
+</div>

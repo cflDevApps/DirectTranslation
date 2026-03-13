@@ -1,0 +1,5 @@
+{
+  "name": "DirectTranslation",
+  "description": "Aplicativo de Traducao simultanea",
+  "requestFramePermissions": ["microphone"]
+}
